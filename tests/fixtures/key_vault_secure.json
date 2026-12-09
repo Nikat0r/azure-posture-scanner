@@ -1,0 +1,40 @@
+﻿{
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myresources/providers/Microsoft.KeyVault/vaults/kvsecurep0deh1",
+  "location": "francecentral",
+  "name": "kvsecurep0deh1",
+  "properties": {
+    "accessPolicies": [],
+    "createMode": null,
+    "enablePurgeProtection": true,
+    "enableRbacAuthorization": false,
+    "enableSoftDelete": true,
+    "enabledForDeployment": false,
+    "enabledForDiskEncryption": false,
+    "enabledForTemplateDeployment": false,
+    "hsmPoolResourceId": null,
+    "networkAcls": null,
+    "privateEndpointConnections": null,
+    "provisioningState": "Succeeded",
+    "publicNetworkAccess": "Enabled",
+    "sku": {
+      "family": "A",
+      "name": "standard"
+    },
+    "softDeleteRetentionInDays": 7,
+    "tenantId": "00000000-0000-0000-0000-000000000000",
+    "vaultUri": "https://kvsecurep0deh1.vault.azure.net/"
+  },
+  "resourceGroup": "myresources",
+  "systemData": {
+    "createdAt": "2026-12-09T21:36:13.627000+00:00",
+    "createdBy": "seeker.wanted@gmail.com",
+    "createdByType": "User",
+    "lastModifiedAt": "2026-12-09T22:38:50.183000+00:00",
+    "lastModifiedBy": "seeker.wanted@gmail.com",
+    "lastModifiedByType": "User"
+  },
+  "tags": {
+    "purpose": "lab"
+  },
+  "type": "Microsoft.KeyVault/vaults"
+}

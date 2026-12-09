@@ -9,7 +9,7 @@
   "allowedCopyScope": null,
   "azureFilesIdentityBasedAuthentication": null,
   "blobRestoreStatus": null,
-  "creationTime": "2026-12-09T18:35:36.723173+00:00",
+  "creationTime": "2026-12-09T21:36:15.036068+00:00",
   "customDomain": null,
   "dataCollaborationPolicyProperties": null,
   "defaultToOAuthAuthentication": false,
@@ -27,12 +27,12 @@
       "blob": {
         "enabled": true,
         "keyType": "Account",
-        "lastEnabledTime": "2026-12-09T18:35:36.855228+00:00"
+        "lastEnabledTime": "2026-12-09T21:36:15.168874+00:00"
       },
       "file": {
         "enabled": true,
         "keyType": "Account",
-        "lastEnabledTime": "2026-12-09T18:35:36.855228+00:00"
+        "lastEnabledTime": "2026-12-09T21:36:15.168874+00:00"
       },
       "queue": null,
       "table": null
@@ -42,7 +42,7 @@
   "failoverInProgress": null,
   "geoPriorityReplicationStatus": null,
   "geoReplicationStats": null,
-  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myresources/providers/Microsoft.Storage/storageAccounts/stfsecurep0deh1",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myresources/providers/Microsoft.Storage/storageAccounts/stsecurep0deh1",
   "identity": {
     "principalId": null,
     "tenantId": null,
@@ -55,8 +55,8 @@
   "isSftpEnabled": false,
   "isSkuConversionBlocked": null,
   "keyCreationTime": {
-    "key1": "2026-12-09T18:35:36.849583+00:00",
-    "key2": "2026-12-09T18:35:36.849583+00:00"
+    "key1": "2026-12-09T21:36:15.158632+00:00",
+    "key2": "2026-12-09T21:36:15.158632+00:00"
   },
   "keyPolicy": null,
   "kind": "StorageV2",
@@ -64,7 +64,7 @@
   "lastGeoFailoverTime": null,
   "location": "francecentral",
   "minimumTlsVersion": "TLS1_2",
-  "name": "stfsecurep0deh1",
+  "name": "stsecurep0deh1",
   "networkRuleSet": {
     "bypass": "AzureServices",
     "defaultAction": "Allow",
@@ -75,15 +75,15 @@
   },
   "placement": null,
   "primaryEndpoints": {
-    "blob": "https://stfsecurep0deh1.blob.core.windows.net/",
-    "dfs": "https://stfsecurep0deh1.dfs.core.windows.net/",
-    "file": "https://stfsecurep0deh1.file.core.windows.net/",
+    "blob": "https://stsecurep0deh1.blob.core.windows.net/",
+    "dfs": "https://stsecurep0deh1.dfs.core.windows.net/",
+    "file": "https://stsecurep0deh1.file.core.windows.net/",
     "internetEndpoints": null,
     "ipv6Endpoints": null,
     "microsoftEndpoints": null,
-    "queue": "https://stfsecurep0deh1.queue.core.windows.net/",
-    "table": "https://stfsecurep0deh1.table.core.windows.net/",
-    "web": "https://stfsecurep0deh1.z28.web.core.windows.net/"
+    "queue": "https://stsecurep0deh1.queue.core.windows.net/",
+    "table": "https://stsecurep0deh1.table.core.windows.net/",
+    "web": "https://stsecurep0deh1.z28.web.core.windows.net/"
   },
   "primaryLocation": "francecentral",
   "privateEndpointConnections": [],
