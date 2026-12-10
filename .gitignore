@@ -7,3 +7,4 @@ __pycache__/
 *.tfplan
 .terraform/
 crash.log
+.ruff_cache/
