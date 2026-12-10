@@ -1,0 +1,19 @@
+[project]
+name = "azure-posture-scanner"
+version = "0.1.0"
+requires-python = ">=3.11"  # StrEnum (scanner/models.py) was added in 3.11
+
+[tool.pytest.ini_options]
+pythonpath = ["."]  # puts the repo root on sys.path so plain `pytest` can `import scanner`
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+# E4/E7/E9: import, statement (incl. `== True` / `== None`) and syntax errors
+# F: pyflakes (unused imports/variables)   I: import sorting
+# UP: modernise syntax                      B: likely bugs (flake8-bugbear)
+# E501 (line length) is left off: `ruff format` handles layout, and the long
+# `az` command strings should stay on one line so they can be copy-pasted.
+select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
