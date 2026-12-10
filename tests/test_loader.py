@@ -1,4 +1,5 @@
 import json
+
 from scanner.loader import load_json
 
 
