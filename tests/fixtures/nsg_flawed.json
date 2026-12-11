@@ -154,6 +154,26 @@
       "sourcePortRange": "*",
       "sourcePortRanges": [],
       "type": "Microsoft.Network/networkSecurityGroups/securityRules"
+    },
+    {
+      "access": "Allow",
+      "destinationAddressPrefix": "*",
+      "destinationAddressPrefixes": [],
+      "destinationPortRange": "3389",
+      "destinationPortRanges": [],
+      "direction": "Inbound",
+      "etag": "W/\"00000000-0000-0000-0000-000000000000\"",
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myresources/providers/Microsoft.Network/networkSecurityGroups/nsgflawp0deh1/securityRules/AllowUnrestrictedRDP",
+      "name": "AllowUnrestrictedRDP",
+      "priority": 1002,
+      "protocol": "Tcp",
+      "provisioningState": "Succeeded",
+      "resourceGroup": "myresources",
+      "sourceAddressPrefix": "*",
+      "sourceAddressPrefixes": [],
+      "sourcePortRange": "*",
+      "sourcePortRanges": [],
+      "type": "Microsoft.Network/networkSecurityGroups/securityRules"
     }
   ],
   "tags": {

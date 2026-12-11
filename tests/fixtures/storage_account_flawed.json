@@ -16,7 +16,7 @@
   "dnsEndpointType": "Standard",
   "dualStackEndpointPreference": null,
   "enableExtendedGroups": null,
-  "enableHttpsTrafficOnly": true,
+  "enableHttpsTrafficOnly": false,
   "enableNfsV3": false,
   "encryption": {
     "encryptionIdentity": null,
