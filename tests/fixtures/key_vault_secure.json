@@ -27,10 +27,10 @@
   "resourceGroup": "myresources",
   "systemData": {
     "createdAt": "2026-12-09T21:36:13.627000+00:00",
-    "createdBy": "seeker.wanted@gmail.com",
+    "createdBy": "user@example.com",
     "createdByType": "User",
     "lastModifiedAt": "2026-12-09T22:38:50.183000+00:00",
-    "lastModifiedBy": "seeker.wanted@gmail.com",
+    "lastModifiedBy": "user@example.com",
     "lastModifiedByType": "User"
   },
   "tags": {
