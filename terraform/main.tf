@@ -49,6 +49,17 @@ resource "azurerm_network_security_group" "lab_flawed" {
     source_address_prefix      = "*"
     destination_address_prefix = "*"
   }
+  security_rule {
+    name                       = "AllowUnrestrictedRDP" # deliberate flaw for the scanner.
+    priority                   = 1002
+    direction                  = "Inbound"
+    access                     = "Allow"
+    protocol                   = "Tcp"
+    source_port_range          = "*"
+    destination_port_range     = "3389"
+    source_address_prefix      = "*"
+    destination_address_prefix = "*"
+  }
   tags = {
     purpose = "lab"
   }
@@ -81,6 +92,7 @@ resource "azurerm_storage_account" "lab_flawed" {
   account_tier                    = "Standard"
   account_replication_type        = "LRS"
   allow_nested_items_to_be_public = true # deliberate flaw for the scanner.
+  https_traffic_only_enabled      = false
   tags = {
     purpose = "lab"
   }
@@ -93,6 +105,7 @@ resource "azurerm_storage_account" "lab_secure" {
   account_tier                    = "Standard"
   account_replication_type        = "LRS"
   allow_nested_items_to_be_public = false
+  https_traffic_only_enabled      = true
   tags = {
     purpose = "lab"
   }
