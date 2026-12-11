@@ -1,6 +1,7 @@
 from typing import Any
 
 from scanner.models import Finding, Severity
+from scanner.utils import build_finding_remediation
 
 CHECK_ID = "STG-001"
 TITLE = "Storage account allows public blob access"
@@ -17,24 +18,6 @@ PREVENTION = (
     "Set `allow_nested_items_to_be_public = false` explicitly in every storage "
     "block, and enforce it with a CI scan or Azure Policy."
 )
-
-
-def _finding(
-    data: dict[str, Any], title: str, severity: Severity, observed: Any
-) -> Finding:
-    """Build a STG-001 finding; everything except these three fields is shared."""
-    return Finding(
-        check_id=CHECK_ID,
-        title=title,
-        severity=severity,
-        resource_id=data["id"],
-        observed=observed,
-        remediation=REMEDIATION.format(
-            name=data.get("name", "<name>"),
-            resource_group=data.get("resourceGroup", "<rg>"),
-        ),
-        prevention=PREVENTION,
-    )
 
 
 def check_storage(data: dict[str, Any]) -> list[Finding]:
@@ -57,6 +40,19 @@ def check_storage(data: dict[str, Any]) -> list[Finding]:
     value = data.get("allowBlobPublicAccess")
     if value is False:
         return []
+    remediation = build_finding_remediation(data, REMEDIATION)
     if value is True:
-        return [_finding(data, TITLE, Severity.MEDIUM, observed=True)]
-    return [_finding(data, TITLE_UNVERIFIED, Severity.INFO, observed=value)]
+        title, severity = TITLE, Severity.MEDIUM
+    else:
+        title, severity = TITLE_UNVERIFIED, Severity.INFO
+    return [
+        Finding(
+            check_id=CHECK_ID,
+            title=title,
+            severity=severity,
+            resource_id=data["id"],
+            observed=value,
+            remediation=remediation,
+            prevention=PREVENTION,
+        )
+    ]

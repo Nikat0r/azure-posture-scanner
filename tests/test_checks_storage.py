@@ -1,6 +1,6 @@
 import pytest
 
-from scanner.checks.storage import CHECK_ID, check_storage
+from scanner.checks.storage import check_storage
 from scanner.models import Severity
 
 RESOURCE_ID = (
@@ -14,7 +14,7 @@ RESOURCE_ID = (
 
 def test_flawed_fixture_check(flawed_storage):
     [finding] = check_storage(flawed_storage)  # unpacking asserts exactly one
-    assert finding.check_id == CHECK_ID
+    assert finding.check_id == "STG-001"
     assert finding.severity == Severity.MEDIUM
     assert finding.resource_id == flawed_storage["id"]
     assert finding.observed is True
@@ -53,7 +53,9 @@ def test_null_or_missing_is_info(resource):
     assert finding.observed is None
 
 
-@pytest.mark.parametrize("value", ["true", "false", 1, 0], ids=repr)
+@pytest.mark.parametrize(
+    "value", ["true", "false", "True", "False", 1, 0, "1", "0", [], {}], ids=repr
+)
 def test_unexpected_value_is_never_treated_as_secure(value):
     [finding] = check_storage({"id": RESOURCE_ID, "allowBlobPublicAccess": value})
     assert finding.severity == Severity.INFO
