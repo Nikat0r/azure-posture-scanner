@@ -1,7 +1,7 @@
 from typing import Any
 
 from scanner.models import Finding, Severity
-from scanner.utils import build_finding_remediation
+from scanner.common import build_finding_remediation
 
 CHECK_ID = "STG-001"
 TITLE = "Storage account allows public blob access"

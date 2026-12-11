@@ -15,7 +15,7 @@ RESOURCE_ID = (
 def test_flawed_fixture_check(flawed_key_vault):
     [finding] = check_key_vault(flawed_key_vault)  # unpacking asserts exactly one
     assert finding.check_id == "KV-001"
-    assert finding.severity == Severity.HIGH
+    assert finding.severity == Severity.MEDIUM
     assert finding.resource_id == flawed_key_vault["id"]
     assert finding.observed is None
 
@@ -62,7 +62,7 @@ def test_explicit_true_is_clean():
 )
 def test_not_enabled_is_high(extra, expected):
     [finding] = check_key_vault({"id": RESOURCE_ID, **extra})
-    assert finding.severity == Severity.HIGH
+    assert finding.severity == Severity.MEDIUM
     assert finding.observed is expected
 
 

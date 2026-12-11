@@ -1,7 +1,7 @@
 from typing import Any
 
 from scanner.models import Finding, Severity
-from scanner.utils import build_finding_remediation
+from scanner.common import build_finding_remediation
 
 CHECK_ID = "KV-001"
 TITLE = "Key vault does not have purge protection enabled"
@@ -26,11 +26,11 @@ def check_key_vault(data: dict[str, Any]) -> list[Finding]:
 
     The value enablePurgeProtection lives nested under properties
     so we must check for its parent's existence and state first.
-    A null or missing properties block counts as not enabled (HIGH).
+    A null or missing properties block counts as not enabled (MEDIUM).
 
     `enablePurgeProtection` handling:
       - True             -> [] (the only value that proves the KV is safe).
-      - False / Null /   -> HIGH. It leaves your encryption keys vulnerable
+      - False / Null /   -> MEDIUM. It leaves your encryption keys vulnerable
         missing             to permanent, irreversible destruction by a malicious
                             insider or compromised admin account.
       - anything else    -> INFO ("set it explicitly"). We cannot verify the
@@ -46,7 +46,7 @@ def check_key_vault(data: dict[str, Any]) -> list[Finding]:
         return []
     remediation = build_finding_remediation(data, REMEDIATION)
     if value is False or value is None:
-        title, severity = TITLE, Severity.HIGH
+        title, severity = TITLE, Severity.MEDIUM
     else:
         title, severity = TITLE_UNVERIFIED, Severity.INFO
     return [
