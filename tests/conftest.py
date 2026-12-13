@@ -25,3 +25,13 @@ def flawed_key_vault():
 @pytest.fixture
 def secure_key_vault():
     return load_json(FIXTURES / "key_vault_secure.json")
+
+
+@pytest.fixture
+def flawed_nsg():
+    return load_json(FIXTURES / "nsg_flawed.json")
+
+
+@pytest.fixture
+def secure_nsg():
+    return load_json(FIXTURES / "nsg_secure.json")
