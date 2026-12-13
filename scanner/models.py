@@ -32,3 +32,39 @@ class Finding:
     observed: Any
     remediation: str
     prevention: str
+
+
+@dataclass(frozen=True)
+class Error:
+    """
+    Represents a scanner error, for report readablity.
+
+    resource_id: ID of the resource where the error occured
+    type: Type of resource, included to cover for when resource_id is null.
+    check: Check where the exception was raised, for traceability.
+    error: Exception class name.
+    error_message: Message given by the exception
+    """
+
+    resource_id: str | None
+    type: str
+    check: str
+    error: str
+    error_message: str
+
+
+@dataclass(frozen=True)
+class Report:
+    """
+    Represents a generated scanner report.
+
+    scanned: Number of resources scanned.
+    skipped: Number of resources skipped due to malformed/missing "type".
+    findings: List of all findings across all resources.
+    errors: List of all errors across all resources.
+    """
+
+    scanned: int
+    skipped: int
+    findings: list[Finding]
+    errors: list[Error]

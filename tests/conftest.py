@@ -35,3 +35,22 @@ def flawed_nsg():
 @pytest.fixture
 def secure_nsg():
     return load_json(FIXTURES / "nsg_secure.json")
+
+
+@pytest.fixture
+def all_fixtures(
+    flawed_storage,
+    secure_storage,
+    flawed_key_vault,
+    secure_key_vault,
+    flawed_nsg,
+    secure_nsg,
+):
+    return [
+        flawed_storage,
+        secure_storage,
+        flawed_key_vault,
+        secure_key_vault,
+        flawed_nsg,
+        secure_nsg,
+    ]
