@@ -1,7 +1,7 @@
 from typing import Any
 
-from scanner.models import Finding, Severity
 from scanner.common import build_finding_remediation
+from scanner.models import Finding, Severity
 
 CHECK_ID = "KV-001"
 TITLE = "Key vault does not have purge protection enabled"
