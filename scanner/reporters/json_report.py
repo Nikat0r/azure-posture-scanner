@@ -11,7 +11,10 @@ def report_to_dict(report: Report) -> dict[str, Any]:
     summary = {
         s.value: sum(1 for f in report.findings if f.severity == s) for s in Severity
     }
-    findings = sorted(report.findings, key=lambda f: SEVERITY_RANK[f.severity])
+    findings = sorted(
+        report.findings,
+        key=lambda f: (SEVERITY_RANK[f.severity], f.check_id, f.resource_id),
+    )
     return {
         "summary": summary,
         **asdict(report),

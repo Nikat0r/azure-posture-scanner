@@ -7,22 +7,21 @@ from scanner.runner import run
 # --- Helper functions ---------
 
 
-def make_finding(severity, check_id="TEST-001"):
+def make_finding(severity, check_id="TEST-001", resource_id="r"):
     return Finding(
         check_id=check_id,
         title="t",
         severity=severity,
-        resource_id="r",
+        resource_id=resource_id,
         observed=None,
         remediation="fix",
         prevention="prevent",
     )
 
 
-def _build_report(scanned, skipped, severities):
-    findings = [make_finding(s) for s in severities]
+def _build_report(findings, scanned=None, skipped=0):
     return Report(
-        scanned=scanned,
+        scanned=len(findings) if scanned is None else scanned,
         skipped=skipped,
         findings=findings,
         errors=[],
@@ -33,7 +32,14 @@ def _build_report(scanned, skipped, severities):
 
 
 def test_report_to_dict():
-    assert report_to_dict(_build_report(2, 0, ["info", "high"]))["summary"] == {
+    assert report_to_dict(
+        _build_report(
+            [
+                make_finding("info"),
+                make_finding("high"),
+            ]
+        )
+    )["summary"] == {
         "critical": 0,
         "high": 1,
         "medium": 0,
@@ -43,11 +49,17 @@ def test_report_to_dict():
 
 
 def test_summary_is_first():
-    assert list(report_to_dict(_build_report(2, 0, ["info", "high"])))[0] == "summary"
+    report = _build_report(
+        [
+            make_finding("info"),
+            make_finding("high"),
+        ]
+    )
+    assert list(report_to_dict(report))[0] == "summary"
 
 
 def test_empty_report():
-    resulting_dict = report_to_dict(_build_report(0, 0, []))
+    resulting_dict = report_to_dict(_build_report([]))
     assert resulting_dict["summary"] == {
         "critical": 0,
         "high": 0,
@@ -61,7 +73,15 @@ def test_empty_report():
 def test_dict_sorting():
     findings = report_to_dict(
         _build_report(
-            7, 0, ["info", "high", "critical", "low", "low", "medium", "info"]
+            [
+                make_finding("info"),
+                make_finding("high"),
+                make_finding("critical"),
+                make_finding("low"),
+                make_finding("low"),
+                make_finding("medium"),
+                make_finding("info"),
+            ]
         )
     )["findings"]
     assert [f["severity"] for f in findings] == [
@@ -76,13 +96,48 @@ def test_dict_sorting():
 
 
 def test_dict_determinism():  # same findings in a shuffled order produce identical output.
-    assert report_to_dict(_build_report(2, 0, ["high", "info"])) == report_to_dict(
-        _build_report(2, 0, ["info", "high"])
+    assert report_to_dict(
+        _build_report(
+            [
+                make_finding("info"),
+                make_finding("high"),
+            ]
+        )
+    ) == report_to_dict(
+        _build_report(
+            [
+                make_finding("high"),
+                make_finding("info"),
+            ]
+        )
     )
 
 
+def test_ties_broken_by_check_id_then_resource_id():
+    report = _build_report(
+        [
+            make_finding("info", "NSG-001", "r1"),
+            make_finding("info", "KV-001", "r1"),
+            make_finding("low", "T4", "r5"),
+            make_finding("low", "T4", "r4"),
+        ]
+    )
+    findings = report_to_dict(report)["findings"]
+    assert [(f["check_id"], f["resource_id"]) for f in findings] == [
+        ("T4", "r4"),
+        ("T4", "r5"),
+        ("KV-001", "r1"),
+        ("NSG-001", "r1"),
+    ]
+
+
 def test_json_round_trip():
-    report = _build_report(2, 0, ["info", "high"])
+    report = _build_report(
+        [
+            make_finding("info"),
+            make_finding("high"),
+        ]
+    )
     assert json.loads(report_to_json(report)) == report_to_dict(report)
 
 
