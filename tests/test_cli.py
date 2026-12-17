@@ -1,0 +1,114 @@
+import json
+
+import pytest
+
+from scanner.cli import exit_code, main
+from scanner.loader import load_json
+from scanner.models import Error, Report, Severity
+from tests.test_json_report import _build_report, make_finding
+
+
+def test_list_file_is_scanned(tmp_path, capsys, flawed_nsg):
+    path = tmp_path / "all.json"
+    path.write_text(json.dumps([flawed_nsg]), encoding="utf-8")
+    assert main(["--input", str(path)]) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert report["scanned"] == 1
+
+
+def test_input_without_value_exits_two():
+    with pytest.raises(SystemExit) as exc:
+        main(["--input"])
+    assert exc.value.code == 2
+
+
+def test_missing_path_returns_two(tmp_path, capsys):
+    assert main(["--input", str(tmp_path / "missing.json")]) == 2
+    assert "input not found" in capsys.readouterr().err
+
+
+def test_exit_code_secure_fixture(tmp_path, capsys, secure_key_vault):
+    path = tmp_path / "secure.json"
+    path.write_text(json.dumps([secure_key_vault]), encoding="utf-8")
+    assert main(["--input", str(path)]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["scanned"] == 1
+    assert len(report["findings"]) == 0
+
+
+def test_lone_malformed_file(tmp_path, capsys):
+    file = tmp_path / "broken.json"
+    file.write_text("BAD TEXT, NOT JSON", encoding="utf-8")
+    assert main(["--input", str(file)]) == 2
+    captured = capsys.readouterr()
+    report = json.loads(captured.out)
+    assert report["scanned"] == 0
+    assert len(report["findings"]) == 0
+    assert str(file) in report["errors"][0]["error_message"]
+    assert "broken.json" in captured.err
+
+
+def test_mixed_dir_files(tmp_path, capsys, flawed_nsg):
+    file1 = tmp_path / "working.json"
+    file2 = tmp_path / "broken.json"
+    file1.write_text(json.dumps([flawed_nsg]), encoding="utf-8")
+    file2.write_text("BAD TEXT, NOT JSON", encoding="utf-8")
+    assert main(["--input", str(tmp_path)]) == 2
+    report = json.loads(capsys.readouterr().out)
+    assert report["scanned"] == 1
+    assert len(report["findings"]) == 2
+    assert str(file2) in report["errors"][0]["error_message"]
+
+
+def test_valid_empty_json_returns_two(tmp_path, capsys):
+    file = tmp_path / "empty.json"
+    file.write_text(json.dumps([]), encoding="utf-8")
+    assert main(["--input", str(file)]) == 2
+    captured = capsys.readouterr()
+    report = json.loads(captured.out)
+    assert report["scanned"] == 0
+    assert len(report["findings"]) == 0
+    assert len(report["errors"]) == 0
+    assert "no supported resources" in captured.err
+
+
+def test_errors_and_medium_finding_in_report():
+    report = Report(
+        scanned=1,
+        skipped=1,
+        findings=[make_finding(Severity.MEDIUM)],
+        errors=[
+            Error(
+                resource_id="r",
+                type="r",
+                check="TEST-001",
+                error="sample_exc",
+                error_message="sample_error_msg",
+            )
+        ],
+    )
+    assert exit_code(report) == 2
+
+
+def test_output(tmp_path, flawed_nsg):
+    input_path = tmp_path / "1.json"
+    output_path = tmp_path / "writefile"
+    input_path.write_text(json.dumps([flawed_nsg]), encoding="utf-8")
+    assert main(["--input", str(input_path), "--output", str(output_path)]) == 1
+    report = load_json(output_path)
+    assert report["scanned"] == 1
+    assert len(report["findings"]) == 2
+
+
+@pytest.mark.parametrize(
+    "severities, expected",
+    [
+        ([Severity.INFO, Severity.MEDIUM, Severity.CRITICAL], 1),
+        ([Severity.MEDIUM, Severity.MEDIUM, Severity.HIGH], 1),
+        ([Severity.INFO, Severity.INFO, Severity.LOW], 0),
+    ],
+    ids=["1 mix", "medium+", "low/info only"],
+)
+def test_exitcode(severities, expected):
+    report = _build_report([make_finding(s) for s in severities])
+    assert exit_code(report) == expected
