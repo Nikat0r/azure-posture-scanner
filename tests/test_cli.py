@@ -1,11 +1,14 @@
 import json
+from dataclasses import asdict
 
 import pytest
 
-from scanner.cli import exit_code, main
+from scanner.cli import AzError, exit_code, main
 from scanner.loader import load_json
 from scanner.models import Error, Report, Severity
 from tests.conftest import build_report, make_finding
+
+# --------- INPUT TESTS ------------------------------------------------------/
 
 
 def test_list_file_is_scanned(tmp_path, capsys, flawed_nsg):
@@ -72,6 +75,86 @@ def test_valid_empty_json_returns_two(tmp_path, capsys):
     assert "no supported resources" in captured.err
 
 
+def test_output(tmp_path, flawed_nsg):
+    input_path = tmp_path / "1.json"
+    output_path = tmp_path / "writefile"
+    input_path.write_text(json.dumps([flawed_nsg]), encoding="utf-8")
+    assert main(["--input", str(input_path), "--output", str(output_path)]) == 1
+    report = load_json(output_path)
+    assert report["scanned"] == 1
+    assert len(report["findings"]) == 2
+
+
+# --------- LIVE TESTS ------------------------------------------------------/
+
+
+def test_end_to_end_stdout(capsys, flawed_nsg):
+    assert main(["--live"], collector=lambda: ([flawed_nsg], [])) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert len(report["findings"]) == 2
+    assert report["errors"] == []
+
+
+def test_end_to_end_collection_errors(secure_nsg, capsys):
+    sample_error = Error(
+        resource_id="",
+        type="",
+        check="",
+        error="sample_exc",
+        error_message="sample_error_msg",
+    )
+    assert (
+        main(
+            ["--live"],
+            collector=lambda: (
+                [secure_nsg],
+                [sample_error],
+            ),
+        )
+        == 2
+    )
+    report = json.loads(capsys.readouterr().out)
+    assert report["scanned"] == 1
+    assert report["errors"] == [asdict(sample_error)]
+
+
+def error_raiser():
+    raise AzError("not logged in")
+
+
+def test_not_logged_in(capsys):
+    assert main(["--live"], error_raiser) == 2
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "cannot collect from Azure" in captured.err
+
+
+def test_input_never_calls_collector(capsys, tmp_path, flawed_nsg):
+    path = tmp_path / "temp.json"
+    path.write_text(json.dumps([flawed_nsg]), encoding="utf-8")
+    assert main(["--input", str(path)], error_raiser) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert report["scanned"] == 1
+
+
+@pytest.mark.parametrize(
+    "flags, message",
+    [
+        ([], "one of the arguments --input --live is required"),
+        (["--input", "test.json", "--live"], "not allowed with argument"),
+    ],
+    ids=["neither", "both"],
+)
+def test_live_and_input_flags(flags, message, capsys):
+    with pytest.raises(SystemExit) as exc:
+        main(flags)
+    assert exc.value.code == 2
+    assert message in capsys.readouterr().err
+
+
+# --------- EXITCODE TESTS ------------------------------------------------------/
+
+
 def test_errors_and_medium_finding_in_report():
     report = Report(
         scanned=1,
@@ -88,16 +171,6 @@ def test_errors_and_medium_finding_in_report():
         ],
     )
     assert exit_code(report) == 2
-
-
-def test_output(tmp_path, flawed_nsg):
-    input_path = tmp_path / "1.json"
-    output_path = tmp_path / "writefile"
-    input_path.write_text(json.dumps([flawed_nsg]), encoding="utf-8")
-    assert main(["--input", str(input_path), "--output", str(output_path)]) == 1
-    report = load_json(output_path)
-    assert report["scanned"] == 1
-    assert len(report["findings"]) == 2
 
 
 @pytest.mark.parametrize(

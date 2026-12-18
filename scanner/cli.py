@@ -1,9 +1,11 @@
 import argparse
 import sys
+from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
+from scanner.collector import AzError, collect
 from scanner.loader import load_json
 from scanner.models import Error, Report, Severity
 from scanner.reporters.json_report import report_to_json
@@ -12,6 +14,8 @@ from scanner.runner import run
 EXIT_CLEAN = 0
 EXIT_FINDINGS = 1
 EXIT_SCAN_FAILED = 2  # argparse also exits with 2 on bad arguments
+
+AzCollector = Callable[[], tuple[list[Any], list[Error]]]
 
 
 def load_resources(path: Path) -> tuple[list[Any], list[Error]]:
@@ -55,7 +59,7 @@ def write_report(text: str, output: Path | None) -> None:
         print(text)
         return
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(text, encoding="utf-8")
+    output.write_text(text + "\n", encoding="utf-8")
 
 
 def exit_code(report: Report) -> int:
@@ -67,24 +71,34 @@ def exit_code(report: Report) -> int:
     return EXIT_CLEAN
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None, collector: AzCollector = collect) -> int:
     parser = argparse.ArgumentParser(
-        prog="scanner", description="Scan Azure resources for misconfigurations."
+        prog="scanner", description="Scan Azure resources for misconfigurations"
     )
-    parser.add_argument(
-        "--input", type=Path, required=True, help="JSON file or directory of JSON files"
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument(
+        "--input", type=Path, help="JSON file or directory of JSON files"
+    )
+    source.add_argument(
+        "--live", action="store_true", help="Scan the logged-in Azure subscription"
     )
     parser.add_argument(
         "--output", type=Path, help="write the report here instead of stdout"
     )
     args = parser.parse_args(argv)
 
-    if not args.input.exists():
+    if args.input and not args.input.exists():
         print(f"error: input not found: {args.input}", file=sys.stderr)
         return EXIT_SCAN_FAILED
 
     try:
-        resources, load_errors = load_resources(args.input)
+        if args.input:
+            resources, load_errors = load_resources(args.input)
+        else:
+            resources, load_errors = collector()
+    except AzError as e:
+        print(f"error: cannot collect from Azure: {e}", file=sys.stderr)
+        return EXIT_SCAN_FAILED
     except (OSError, ValueError) as e:
         print(f"error: cannot load input: {e}", file=sys.stderr)
         return EXIT_SCAN_FAILED
