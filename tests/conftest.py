@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 
 from scanner.loader import load_json
+from scanner.models import Finding, Report
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -54,3 +55,24 @@ def all_fixtures(
         flawed_nsg,
         secure_nsg,
     ]
+
+
+def make_finding(severity, check_id="TEST-001", resource_id="r"):
+    return Finding(
+        check_id=check_id,
+        title="t",
+        severity=severity,
+        resource_id=resource_id,
+        observed=None,
+        remediation="fix",
+        prevention="prevent",
+    )
+
+
+def build_report(findings, scanned=None, skipped=0):
+    return Report(
+        scanned=len(findings) if scanned is None else scanned,
+        skipped=skipped,
+        findings=findings,
+        errors=[],
+    )

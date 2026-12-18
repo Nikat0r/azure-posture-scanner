@@ -1,39 +1,15 @@
 import json
 
-from scanner.models import Finding, Report
 from scanner.reporters.json_report import report_to_dict, report_to_json
 from scanner.runner import run
-
-# --- Helper functions ---------
-
-
-def make_finding(severity, check_id="TEST-001", resource_id="r"):
-    return Finding(
-        check_id=check_id,
-        title="t",
-        severity=severity,
-        resource_id=resource_id,
-        observed=None,
-        remediation="fix",
-        prevention="prevent",
-    )
-
-
-def _build_report(findings, scanned=None, skipped=0):
-    return Report(
-        scanned=len(findings) if scanned is None else scanned,
-        skipped=skipped,
-        findings=findings,
-        errors=[],
-    )
-
+from tests.conftest import build_report, make_finding
 
 # --- Main tests ---------
 
 
 def test_report_to_dict():
     assert report_to_dict(
-        _build_report(
+        build_report(
             [
                 make_finding("info"),
                 make_finding("high"),
@@ -49,7 +25,7 @@ def test_report_to_dict():
 
 
 def test_summary_is_first():
-    report = _build_report(
+    report = build_report(
         [
             make_finding("info"),
             make_finding("high"),
@@ -59,7 +35,7 @@ def test_summary_is_first():
 
 
 def test_empty_report():
-    resulting_dict = report_to_dict(_build_report([]))
+    resulting_dict = report_to_dict(build_report([]))
     assert resulting_dict["summary"] == {
         "critical": 0,
         "high": 0,
@@ -72,7 +48,7 @@ def test_empty_report():
 
 def test_dict_sorting():
     findings = report_to_dict(
-        _build_report(
+        build_report(
             [
                 make_finding("info"),
                 make_finding("high"),
@@ -97,14 +73,14 @@ def test_dict_sorting():
 
 def test_dict_determinism():  # same findings in a shuffled order produce identical output.
     assert report_to_dict(
-        _build_report(
+        build_report(
             [
                 make_finding("info"),
                 make_finding("high"),
             ]
         )
     ) == report_to_dict(
-        _build_report(
+        build_report(
             [
                 make_finding("high"),
                 make_finding("info"),
@@ -114,7 +90,7 @@ def test_dict_determinism():  # same findings in a shuffled order produce identi
 
 
 def test_ties_broken_by_check_id_then_resource_id():
-    report = _build_report(
+    report = build_report(
         [
             make_finding("info", "NSG-001", "r1"),
             make_finding("info", "KV-001", "r1"),
@@ -132,7 +108,7 @@ def test_ties_broken_by_check_id_then_resource_id():
 
 
 def test_json_round_trip():
-    report = _build_report(
+    report = build_report(
         [
             make_finding("info"),
             make_finding("high"),

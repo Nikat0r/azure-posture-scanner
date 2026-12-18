@@ -5,7 +5,7 @@ import pytest
 from scanner.cli import exit_code, main
 from scanner.loader import load_json
 from scanner.models import Error, Report, Severity
-from tests.test_json_report import _build_report, make_finding
+from tests.conftest import build_report, make_finding
 
 
 def test_list_file_is_scanned(tmp_path, capsys, flawed_nsg):
@@ -110,5 +110,5 @@ def test_output(tmp_path, flawed_nsg):
     ids=["1 mix", "medium+", "low/info only"],
 )
 def test_exitcode(severities, expected):
-    report = _build_report([make_finding(s) for s in severities])
+    report = build_report([make_finding(s) for s in severities])
     assert exit_code(report) == expected
