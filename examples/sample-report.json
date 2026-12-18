@@ -1,0 +1,75 @@
+{
+  "summary": {
+    "critical": 0,
+    "high": 2,
+    "medium": 3,
+    "low": 0,
+    "info": 0
+  },
+  "scanned": 6,
+  "skipped": 0,
+  "findings": [
+    {
+      "check_id": "NSG-001",
+      "title": "Network security group contains insecure rules",
+      "severity": "high",
+      "resource_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myresources/providers/Microsoft.Network/networkSecurityGroups/nsgflawp0deh1/securityRules/AllowUnrestrictedRDP",
+      "observed": {
+        "rule_name": "AllowUnrestrictedRDP",
+        "sources": [
+          "*"
+        ],
+        "ports": [
+          "3389"
+        ]
+      },
+      "remediation": "Restrict the source to trusted addresses: az network nsg rule update --resource-group myresources --nsg-name nsgflawp0deh1 --name AllowUnrestrictedRDP --source-address-prefixes <trusted-ip>/32 (or remove it: az network nsg rule delete --resource-group myresources --nsg-name nsgflawp0deh1 --name AllowUnrestrictedRDP)",
+      "prevention": "Never use `*`, `Internet`, `Any` or `0.0.0.0/0` as `source_address_prefix` on rules that allow SSH (22) or RDP (3389). Reach VMs through Azure Bastion or Just-In-Time VM access instead, and enforce it with a CI scan or Azure Policy."
+    },
+    {
+      "check_id": "NSG-001",
+      "title": "Network security group contains insecure rules",
+      "severity": "high",
+      "resource_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myresources/providers/Microsoft.Network/networkSecurityGroups/nsgflawp0deh1/securityRules/AllowUnrestrictedSSH",
+      "observed": {
+        "rule_name": "AllowUnrestrictedSSH",
+        "sources": [
+          "*"
+        ],
+        "ports": [
+          "22"
+        ]
+      },
+      "remediation": "Restrict the source to trusted addresses: az network nsg rule update --resource-group myresources --nsg-name nsgflawp0deh1 --name AllowUnrestrictedSSH --source-address-prefixes <trusted-ip>/32 (or remove it: az network nsg rule delete --resource-group myresources --nsg-name nsgflawp0deh1 --name AllowUnrestrictedSSH)",
+      "prevention": "Never use `*`, `Internet`, `Any` or `0.0.0.0/0` as `source_address_prefix` on rules that allow SSH (22) or RDP (3389). Reach VMs through Azure Bastion or Just-In-Time VM access instead, and enforce it with a CI scan or Azure Policy."
+    },
+    {
+      "check_id": "KV-001",
+      "title": "Key vault does not have purge protection enabled",
+      "severity": "medium",
+      "resource_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myresources/providers/Microsoft.KeyVault/vaults/kvflawp0deh1",
+      "observed": null,
+      "remediation": "az keyvault update --name kvflawp0deh1 --resource-group myresources --enable-purge-protection true",
+      "prevention": "Set `purge_protection_enabled = true` explicitly in every key vault block, and enforce it with a CI scan or Azure Policy."
+    },
+    {
+      "check_id": "STG-001",
+      "title": "Storage account allows public blob access",
+      "severity": "medium",
+      "resource_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myresources/providers/Microsoft.Storage/storageAccounts/stflawp0deh1",
+      "observed": true,
+      "remediation": "az storage account update --name stflawp0deh1 --resource-group myresources --allow-blob-public-access false",
+      "prevention": "Set `allow_nested_items_to_be_public = false` explicitly in every storage block, and enforce it with a CI scan or Azure Policy."
+    },
+    {
+      "check_id": "STG-002",
+      "title": "Storage account allows insecure HTTP traffic",
+      "severity": "medium",
+      "resource_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myresources/providers/Microsoft.Storage/storageAccounts/stflawp0deh1",
+      "observed": false,
+      "remediation": "az storage account update --name stflawp0deh1 --resource-group myresources --https-only true",
+      "prevention": "Set `https_traffic_only_enabled = true` explicitly in every storage block, and enforce it with a CI scan or Azure Policy."
+    }
+  ],
+  "errors": []
+}
