@@ -4,7 +4,7 @@ A small, deliberately vulnerable Azure environment, deployed with Terraform, tha
 
 > **Warning:** this lab intentionally contains insecure resources. Never store real data in it, never attach the network security groups to real machines, and destroy it when you are finished.
 
-**Status:** the lab is complete. The scanner is in progress.
+**Status:** the lab is complete, and the scanner flags every flaw in it (see `examples/sample-report.json`).
 
 ## What the lab deploys
 
@@ -13,20 +13,26 @@ Three resource types, each deployed as a pair of **twins**: one insecure ("flawe
 | Type | Setting (Terraform argument) | Flawed twin | Secure twin | Field the scanner reads |
 |---|---|---|---|---|
 | Storage account (`stflaw…` / `stsecure…`) | `allow_nested_items_to_be_public` | `true` | `false` | `allowBlobPublicAccess` |
+| Storage account (`stflaw…` / `stsecure…`) | `https_traffic_only_enabled` | `false` | `true` | `enableHttpsTrafficOnly` |
 | Key Vault (`kvflaw…` / `kvsecure…`) | `purge_protection_enabled` | `false` | `true` | `enablePurgeProtection` |
-| Network security group (`nsgflaw…` / `nsgsecure…`) | inbound SSH rule, `source_address_prefix` | allows `*` (the whole internet) | allows only `203.0.113.10/32`, a documentation-range address | `securityRules[].sourceAddressPrefix` |
+| Network security group (`nsgflaw…` / `nsgsecure…`) | inbound SSH (22) and RDP (3389) rules, `source_address_prefix` | both allow `*` (the whole internet) | SSH only, from `203.0.113.10/32`, a documentation-range address | `securityRules[].sourceAddressPrefix` |
 
-**The lab's contract:** the scanner must flag every flawed twin and report nothing for the secure twins.
+The flawed storage account carries two flaws, and the flawed NSG two insecure rules, so a scan of the lab gives five findings.
+
+**The lab's contract:** the scanner must flag every flaw in the flawed twins and report nothing for the secure twins.
 
 ### Why each flaw matters
 
-- **Storage account:** with public blob access allowed, any container in the account can be made readable by anyone, with no authentication. Disabling it at account level overrides container settings.
+- **Storage account, public blob access:** with public blob access allowed, any container in the account can be made readable by anyone, with no authentication. Disabling it at account level overrides container settings.
+- **Storage account, HTTPS only:** with HTTPS-only disabled, the account accepts plain HTTP, so data and the credentials in requests (such as SAS tokens) can be read or altered by anyone on the network path.
 - **Key Vault:** without purge protection, a deleted vault (or its secrets and keys) can be permanently purged immediately, so a mistake or an attacker can destroy keys irrecoverably. With it, deleted items stay recoverable for the retention period.
-- **Network security group:** an inbound allow rule for SSH (TCP 22) from any source exposes the port to the entire internet, where it is continuously scanned and brute-forced. The secure twin limits the source to a single address.
+- **Network security group:** inbound allow rules for SSH (TCP 22) and RDP (TCP 3389) from any source expose both ports to the entire internet, where they are continuously scanned and brute-forced. The secure twin allows SSH from a single address only.
 
 ## Fixtures
 
-`tests/fixtures/` holds the real output of `az storage account show`, `az keyvault show` and `az network nsg show` for each of the six resources, captured from this deployed lab. The subscription and tenant IDs are replaced with the all-zero GUID by `tests/id_obfuscation.ps1`. The scanner's tests run against these files, so they need no Azure access.
+`tests/fixtures/` holds the real output of `az storage account show`, `az keyvault show` and `az network nsg show` for each of the six resources, captured from this deployed lab. The subscription and tenant IDs are replaced with the all-zero GUID by `scripts/id_obfuscation.ps1`. The scanner's tests run against these files, so they need no Azure access.
+
+`examples/sample-report.json` is the report from a live scan of this lab (`python -m scanner --live`), redacted with the same script.
 
 ## Reproduce it yourself
 

@@ -92,7 +92,7 @@ resource "azurerm_storage_account" "lab_flawed" {
   account_tier                    = "Standard"
   account_replication_type        = "LRS"
   allow_nested_items_to_be_public = true # deliberate flaw for the scanner.
-  https_traffic_only_enabled      = false
+  https_traffic_only_enabled      = false # deliberate flaw for the scanner.
   tags = {
     purpose = "lab"
   }
