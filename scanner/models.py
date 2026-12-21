@@ -68,3 +68,20 @@ class Report:
     skipped: int
     findings: list[Finding]
     errors: list[Error]
+
+
+@dataclass(frozen=True)
+class Control:
+    """
+    Represents a benchmark control.
+
+    benchmark: Benchmark used.
+    version: Benchmark version the id refers to.
+    id: Id of the control.
+    title: Title of the control.
+    """
+
+    benchmark: str
+    version: str
+    id: str
+    title: str
