@@ -6,6 +6,7 @@ requires-python = ">=3.11"  # StrEnum (scanner/models.py) was added in 3.11
 [tool.pytest.ini_options]
 pythonpath = ["."]  # puts the repo root on sys.path so plain `pytest` can `import scanner`
 testpaths = ["tests"]
+filterwarnings = ["error"]
 
 [tool.ruff]
 line-length = 88
