@@ -85,6 +85,66 @@ def test_output(tmp_path, flawed_nsg):
     assert len(report["findings"]) == 2
 
 
+# --------- MD FORMAT TESTS -------------------------------------------------/
+
+
+def test_format_md(tmp_path, flawed_nsg, capsys):
+    input_path = tmp_path / "1.json"
+    input_path.write_text(json.dumps([flawed_nsg]), encoding="utf-8")
+    assert main(["--input", str(input_path), "--format", "md"]) == 1
+    report = capsys.readouterr().out
+    assert report.startswith("# Azure security scan")
+
+
+def test_malformed_format_md(tmp_path, flawed_nsg, capsys):
+    input_path = tmp_path / "1.json"
+    input_path.write_text(json.dumps([flawed_nsg]), encoding="utf-8")
+    with pytest.raises(SystemExit) as exc:
+        main(["--input", str(input_path), "--format", "markdown"])
+    assert exc.value.code == 2
+    assert "invalid choice" in capsys.readouterr().err
+
+
+def test_no_format_md_defaults_to_json(tmp_path, flawed_nsg, capsys):
+    input_path = tmp_path / "1.json"
+    input_path.write_text(json.dumps([flawed_nsg]), encoding="utf-8")
+    assert main(["--input", str(input_path)]) == 1
+    assert "summary" in json.loads(capsys.readouterr().out)
+
+
+def test_output_with_md(tmp_path, flawed_nsg, capsys):
+    input_path = tmp_path / "1.json"
+    output_path = tmp_path / "writefile"
+    input_path.write_text(json.dumps([flawed_nsg]), encoding="utf-8")
+    assert (
+        main(
+            ["--input", str(input_path), "--output", str(output_path), "--format", "md"]
+        )
+        == 1
+    )
+    data = output_path.read_bytes()
+    assert b"\r\n" not in data
+    assert data.startswith(b"# Azure security scan")
+
+
+@pytest.mark.parametrize("fmt", ["json", "md"])
+def test_output_ends_with_one_newline(tmp_path, flawed_nsg, capsys, fmt):
+    input_path = tmp_path / "1.json"
+    output_path = tmp_path / "writefile"
+    input_path.write_text(json.dumps([flawed_nsg]), encoding="utf-8")
+    assert (
+        main(
+            ["--input", str(input_path), "--output", str(output_path), "--format", fmt]
+        )
+        == 1
+    )
+    assert main(["--input", str(input_path), "--format", fmt]) == 1
+    assert all(
+        data.endswith(b"\n") and not data.endswith(b"\n\n")
+        for data in [capsys.readouterr().out.encode("utf-8"), output_path.read_bytes()]
+    )
+
+
 # --------- LIVE TESTS ------------------------------------------------------/
 
 

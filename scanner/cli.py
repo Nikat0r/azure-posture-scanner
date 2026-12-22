@@ -9,6 +9,7 @@ from scanner.collector import AzError, collect
 from scanner.loader import load_json
 from scanner.models import Error, Report, Severity
 from scanner.reporters.json_report import report_to_json
+from scanner.reporters.markdown_report import report_to_markdown
 from scanner.runner import run
 
 EXIT_CLEAN = 0
@@ -16,6 +17,8 @@ EXIT_FINDINGS = 1
 EXIT_SCAN_FAILED = 2  # argparse also exits with 2 on bad arguments
 
 AzCollector = Callable[[], tuple[list[Any], list[Error]]]
+
+FORMATTERS = {"json": report_to_json, "md": report_to_markdown}
 
 
 def load_resources(path: Path) -> tuple[list[Any], list[Error]]:
@@ -54,12 +57,13 @@ def load_resources(path: Path) -> tuple[list[Any], list[Error]]:
 
 
 def write_report(text: str, output: Path | None) -> None:
-    """Write to the output file, creating its parent folders, or to stdout."""
+    """Write to the output file, creating its parent folders, or to stdout.
+    Formatters end their text with a newline, so nothing is added here."""
     if output is None:
-        print(text)
+        print(text, end="")
         return
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(text + "\n", encoding="utf-8")
+    output.write_text(text, encoding="utf-8", newline="\n")
 
 
 def exit_code(report: Report) -> int:
@@ -84,6 +88,12 @@ def main(argv: list[str] | None = None, collector: AzCollector = collect) -> int
     )
     parser.add_argument(
         "--output", type=Path, help="write the report here instead of stdout"
+    )
+    parser.add_argument(
+        "--format",
+        choices=["json", "md"],
+        default="json",
+        help="output the report in this format",
     )
     args = parser.parse_args(argv)
 
@@ -112,7 +122,7 @@ def main(argv: list[str] | None = None, collector: AzCollector = collect) -> int
     if report.scanned == 0 and not report.errors:
         print("error: no supported resources found in input", file=sys.stderr)
     try:
-        write_report(report_to_json(report), args.output)
+        write_report(FORMATTERS[args.format](report), args.output)
     except OSError as e:
         print(f"error: cannot write report: {e}", file=sys.stderr)
         return EXIT_SCAN_FAILED

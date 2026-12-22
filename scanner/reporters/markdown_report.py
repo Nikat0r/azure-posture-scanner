@@ -104,9 +104,7 @@ def report_to_markdown(report: Report) -> str:
             for e in report.errors
         ]
         lines.extend(
-            table(
-                ["Check", "Resource", "Type", "Error", "Error message"], error_rows
-            )
+            table(["Check", "Resource", "Type", "Error", "Error message"], error_rows)
         )
     lines.extend(["## Known limits", ""])
     lines.extend(f"- {limit}" for limit in KNOWN_LIMITS)
