@@ -10,3 +10,5 @@ crash.log
 .ruff_cache/
 follow-ups.md
 precommit.ps1
+.vscode/*
+!.vscode/settings.json
