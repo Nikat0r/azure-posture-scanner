@@ -8,7 +8,7 @@ from scanner.cli import main
 @pytest.mark.parametrize("fmt", ["json", "md"])
 def test_snapshots(fmt, tmp_path):
     output_path = tmp_path / "writefile"
-    assert main(
+    code = main(
         [
             "--input",
             str(Path(__file__).parent / "fixtures"),
@@ -17,7 +17,8 @@ def test_snapshots(fmt, tmp_path):
             "--format",
             fmt,
         ]
-    ) == 1
+    )
+    assert code == 1
     generated = output_path.read_text(encoding="utf-8")
     expected = (
         Path(__file__).parent.parent / "examples" / f"sample-report.{fmt}"
