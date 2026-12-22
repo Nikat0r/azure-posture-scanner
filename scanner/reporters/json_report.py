@@ -10,6 +10,7 @@ def report_to_dict(report: Report) -> dict[str, Any]:
     summary = severity_counts(report.findings)
     findings = sorted_findings(report.findings)
     return {
+        "schema_version": 1,
         "summary": summary,
         **asdict(report),
         "findings": [asdict(f) for f in findings],

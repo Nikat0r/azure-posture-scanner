@@ -24,14 +24,15 @@ def test_report_to_dict():
     }
 
 
-def test_summary_is_first():
+def test_schema_version_and_summary_come_first():
     report = build_report(
         [
             make_finding("info"),
             make_finding("high"),
         ]
     )
-    assert list(report_to_dict(report))[0] == "summary"
+    assert list(report_to_dict(report))[0] == "schema_version"
+    assert list(report_to_dict(report))[1] == "summary"
 
 
 def test_empty_report():
