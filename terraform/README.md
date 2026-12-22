@@ -4,7 +4,7 @@ A small, deliberately vulnerable Azure environment, deployed with Terraform, tha
 
 > **Warning:** this lab intentionally contains insecure resources. Never store real data in it, never attach the network security groups to real machines, and destroy it when you are finished.
 
-**Status:** the lab is complete, and the scanner flags every flaw in it (see `examples/sample-report.json`).
+**Status:** the lab is complete, and the scanner flags every flaw in it (see `examples/sample-report.md`).
 
 ## What the lab deploys
 
@@ -32,7 +32,16 @@ The flawed storage account carries two flaws, and the flawed NSG two insecure ru
 
 `tests/fixtures/` holds the real output of `az storage account show`, `az keyvault show` and `az network nsg show` for each of the six resources, captured from this deployed lab. The subscription and tenant IDs are replaced with the all-zero GUID by `scripts/id_obfuscation.ps1`. The scanner's tests run against these files, so they need no Azure access.
 
-`examples/sample-report.json` is the report from a live scan of this lab (`python -m scanner --live`), redacted with the same script.
+`examples/sample-report.md` and `examples/sample-report.json` are the scanner's reports on these fixtures. A live scan of the lab (`python -m scanner --live`) gave the same JSON report byte for byte, once redacted with the same script. Generating the samples from the fixtures means anyone can reproduce them without an Azure account.
+
+The samples are also snapshots: `tests/test_examples.py` regenerates both reports and fails if either differs from the committed file. After a change to the checks or reporters, regenerate them and review `git diff examples` before committing:
+
+```powershell
+python -m scanner --input tests/fixtures --format md --output examples/sample-report.md
+python -m scanner --input tests/fixtures --format json --output examples/sample-report.json
+```
+
+Both commands exit with code 1, because the lab's flaws are findings.
 
 ## Reproduce it yourself
 
