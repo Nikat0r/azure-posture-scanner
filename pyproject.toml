@@ -1,6 +1,9 @@
 [project]
 name = "azure-posture-scanner"
-version = "0.1.0"
+version = "1.0.0"
+description = "Read-only scanner for Azure security misconfigurations, mapped to the CIS benchmark"
+readme = "README.md"
+license = "MIT"
 requires-python = ">=3.11"  # StrEnum (scanner/models.py) was added in 3.11
 
 [tool.pytest.ini_options]
